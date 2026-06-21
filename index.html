@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniJarvis // Antigravity Cockpit</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="cockpit-container">
+        <!-- Top Header Status Bar -->
+        <header class="cockpit-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-triangle-exclamation pulse-icon"></i>
+                <span>OMNIJARVIS // COCKPIT MONITOR</span>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator-group">
+                    <span class="status-label">NVIDIA NIM:</span>
+                    <span class="status-val text-glow">ONLINE</span>
+                    <span class="status-dot green"></span>
+                </div>
+                <div class="status-indicator-group">
+                    <span class="status-label">LANGGRAPH:</span>
+                    <span class="status-val text-glow">READY</span>
+                    <span class="status-dot green"></span>
+                </div>
+                <div class="status-indicator-group">
+                    <span class="status-label">n8n CORE:</span>
+                    <span class="status-val text-glow">ACTIVE</span>
+                    <span class="status-dot pulse-red"></span>
+                </div>
+                <div class="status-indicator-group" id="ws-indicator">
+                    <span class="status-label">SOCKETS:</span>
+                    <span class="status-val" id="ws-status-text">CONNECTING</span>
+                    <span class="status-dot" id="ws-status-dot"></span>
+                </div>
+            </div>
+            <a href="/chat" style="display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: rgba(220,20,60,0.12); border: 1px solid rgba(220,20,60,0.4); border-radius: 6px; color: #ff2e2e; text-decoration: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; transition: all 0.25s ease;" onmouseover="this.style.background='rgba(220,20,60,0.25)'" onmouseout="this.style.background='rgba(220,20,60,0.12)'">
+                <i class="fa-solid fa-brain"></i>
+                <span>SPEAK TO JARVIS</span>
+            </a>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="cockpit-grid">
+            
+            <!-- COLUMN 1: Visual n8n Integration Graph -->
+            <section class="grid-panel glass panel-nodes">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-diagram-project"></i> Integration Flow Graph</h2>
+                    <span class="badge red-glowing">Yeager v1.0</span>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="node-graph-canvas"></canvas>
+                    
+                    <!-- DOM representation of nodes for high-contrast red-glow tags -->
+                    <div class="node-overlay-container">
+                        <!-- Triggers -->
+                        <div class="node-tag trigger" id="node-watcher" style="top: 15%; left: 10%;">
+                            <i class="fa-solid fa-folder-open"></i> File Watcher
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <div class="node-tag trigger" id="node-hotkey" style="top: 45%; left: 10%;">
+                            <i class="fa-solid fa-eye"></i> Vision Hotkey
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <div class="node-tag trigger" id="node-meeting" style="top: 75%; left: 10%;">
+                            <i class="fa-solid fa-headset"></i> Meeting Bot
+                            <div class="pulse-ring"></div>
+                        </div>
+                        
+                        <!-- Core Hub -->
+                        <div class="node-tag brain" id="node-langgraph" style="top: 45%; left: 45%;">
+                            <i class="fa-solid fa-brain"></i> LangGraph Agent
+                            <div class="pulse-ring"></div>
+                        </div>
+                        
+                        <!-- Outputs -->
+                        <div class="node-tag output" id="node-slack" style="top: 15%; left: 80%;">
+                            <i class="fa-brands fa-slack"></i> Slack Webhook
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <div class="node-tag output" id="node-jira" style="top: 40%; left: 80%;">
+                            <i class="fa-brands fa-jira"></i> Jira Webhook
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <div class="node-tag output" id="node-datasynth" style="top: 65%; left: 80%;">
+                            <i class="fa-solid fa-chart-line"></i> Pandas Synth
+                            <div class="pulse-ring"></div>
+                        </div>
+                        <div class="node-tag output" id="node-drop" style="top: 85%; left: 80%;">
+                            <i class="fa-solid fa-file-code"></i> Workspace Drop
+                            <div class="pulse-ring"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <span>Active connections glow red when transmitting payload.</span>
+                </div>
+            </section>
+
+            <!-- COLUMN 2: Screen Vision Visor & Audio / Meeting Senses -->
+            <div class="column-middle">
+                
+                <!-- Screen Vision Visor -->
+                <section class="grid-panel glass panel-vision">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-crosshairs"></i> Screen-Aware Vision Visor</h2>
+                        <button class="btn btn-crimson" id="btn-trigger-vision">
+                            <i class="fa-solid fa-camera"></i> Capture Screen
+                        </button>
+                    </div>
+                    <div class="visor-display">
+                        <div class="visor-scanline"></div>
+                        <div class="visor-content" id="visor-media">
+                            <div class="visor-placeholder">
+                                <i class="fa-solid fa-desktop visor-icon"></i>
+                                <p>Awaiting Screenshot Telemetry...</p>
+                                <span class="subtext">Press button or global hotkey to capture</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audio & Meeting Simulator -->
+                <section class="grid-panel glass panel-audio">
+                    <div class="panel-tabs">
+                        <button class="tab-btn active" data-tab="tab-meeting">
+                            <i class="fa-solid fa-briefcase"></i> Jarvis Productivity
+                        </button>
+                        <button class="tab-btn" data-tab="tab-audio">
+                            <i class="fa-solid fa-microphone"></i> Riva Audio Feed
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content active" id="tab-meeting">
+                        <div class="productivity-dashboard" style="display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 4px;">
+                            <!-- Inbox Section -->
+                            <div class="inbox-section" style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(220, 20, 60, 0.1); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; min-height: 0;">
+                                <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark-red); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                                    <i class="fa-solid fa-envelope"></i> Jarvis Inbox Sync (Gmail/Outlook)
+                                </div>
+                                <div id="inbox-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                                    <!-- Rendered dynamically -->
+                                    <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">No emails retrieved.</span>
+                                </div>
+                            </div>
+                            <!-- Calendar Section -->
+                            <div class="calendar-section" style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(220, 20, 60, 0.1); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; min-height: 0;">
+                                <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-dark-red); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                                    <i class="fa-solid fa-calendar-days"></i> Jarvis Calendar & Meetings
+                                </div>
+                                <div id="calendar-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;">
+                                    <!-- Rendered dynamically -->
+                                    <span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">No calendar events loaded.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-audio">
+                        <div class="audio-dashboard">
+                            <div class="audio-waveform-container">
+                                <canvas id="audio-waveform"></canvas>
+                            </div>
+                            <div class="audio-controls">
+                                <button class="btn btn-mic" id="btn-toggle-mic">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+                                <span class="audio-status">Voice Command Standby</span>
+                                
+                                <div class="audio-settings" style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                                    <label class="switch" style="position: relative; display: inline-block; width: 34px; height: 18px; margin-top: 4px;">
+                                        <input type="checkbox" id="toggle-tts" checked style="opacity: 0; width: 0; height: 0;">
+                                        <span class="slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #262626; border: 1px solid #404040; transition: .3s; border-radius: 9px;"></span>
+                                    </label>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Voice Readback (TTS)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMN 3: Cockpit logs & LangGraph Chat Shell -->
+            <section class="grid-panel glass panel-console">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-terminal"></i> Cockpit Console Logs</h2>
+                    <button class="btn btn-icon" id="btn-clear-logs" title="Clear Logs">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+                
+                <div class="console-logs-container" id="console-logs">
+                    <!-- Logs dynamically loaded here -->
+                </div>
+
+                <div class="console-input-area">
+                    <!-- Manual Queue Form Injector -->
+                    <div class="task-form-injector" id="task-injector-section" style="background: rgba(220, 20, 60, 0.02); border: 1px dashed rgba(220, 20, 60, 0.15); border-radius: 4px; padding: 8px; margin-bottom: 8px;">
+                        <div style="display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">
+                            <span>Queue Database Job Manual Entry</span>
+                            <button class="btn btn-xs" id="btn-toggle-injector-form" style="background: transparent; color: var(--accent-red); border: none; padding: 0; cursor: pointer;"><i class="fa-solid fa-chevron-down"></i> Expand</button>
+                        </div>
+                        <div id="injector-form-body" style="display: none; flex-direction: column; gap: 6px;">
+                            <input type="text" id="task-title" placeholder="Job Title (e.g. Audit Thread Safety)" style="background: #171717; border: 1px solid #333; color: white; padding: 4px 8px; font-size: 0.75rem; border-radius: 3px; outline: none; width: 100%;">
+                            <div style="display: flex; gap: 6px;">
+                                <select id="task-tool" style="flex: 1.5; background: #171717; border: 1px solid #333; color: white; padding: 4px 6px; font-size: 0.75rem; border-radius: 3px; outline: none;">
+                                    <option value="analyze_c_code">analyze_c_code</option>
+                                    <option value="trigger_n8n_slack_webhook">trigger_n8n_slack_webhook</option>
+                                    <option value="trigger_n8n_jira_webhook">trigger_n8n_jira_webhook</option>
+                                    <option value="trigger_n8n_data_synth">trigger_n8n_data_synth</option>
+                                    <option value="trigger_meeting_analyzer">trigger_meeting_analyzer</option>
+                                </select>
+                                <select id="task-priority" style="flex: 1; background: #171717; border: 1px solid #333; color: white; padding: 4px 6px; font-size: 0.75rem; border-radius: 3px; outline: none;">
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                    <option value="high">High</option>
+                                    <option value="critical">Critical</option>
+                                </select>
+                            </div>
+                            <textarea id="task-args" placeholder="JSON Arguments (e.g. {&quot;code&quot;: &quot;...&quot;})" style="background: #171717; border: 1px solid #333; color: white; padding: 4px 8px; font-size: 0.75rem; border-radius: 3px; outline: none; font-family: var(--font-mono); height: 40px; resize: none; width: 100%;"></textarea>
+                            <button class="btn btn-crimson btn-xs" id="btn-submit-task" style="justify-content: center; width: 100%;">
+                                <i class="fa-solid fa-plus-circle"></i> Inject Task to SQLite
+                            </button>
+                        </div>
+                    </div>
+
+
+                    
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="chat-input" placeholder="Query LangGraph Agent / Trigger pipelines..." autocomplete="off">
+                        <button class="btn btn-crimson" id="btn-send-chat">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+        <!-- Bottom Workspace & Task Monitor Footer -->
+        <footer class="cockpit-footer glass" style="display: grid; grid-template-columns: 1fr 1.8fr; gap: 24px; align-items: start; height: 110px; padding: 10px 16px; overflow: hidden;">
+            <div class="footer-pane-left" style="display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0;">
+                <div class="footer-title" style="margin-bottom: 2px;">
+                    <i class="fa-solid fa-folder-closed"></i> Local Workspace Files:
+                </div>
+                <div class="workspace-files-grid" id="workspace-files" style="display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; flex: 1;">
+                    <span class="no-files">No files in workspace yet.</span>
+                </div>
+            </div>
+            <div class="footer-pane-right" style="display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; border-left: 1px solid rgba(220, 20, 60, 0.1); padding-left: 16px;">
+                <div class="footer-title" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px;">
+                    <span><i class="fa-solid fa-layer-group"></i> Active Task Queue (SQLite):</span>
+                    <div class="queue-mini-stats" style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); display: flex; gap: 8px;">
+                        <span>Q: <span id="stat-queued" style="color: #9ca3af; font-weight: bold;">0</span></span>
+                        <span>R: <span id="stat-running" style="color: var(--accent-red); font-weight: bold;">0</span></span>
+                        <span>C: <span id="stat-completed" style="color: var(--green-glow); font-weight: bold;">0</span></span>
+                        <span>F: <span id="stat-failed" style="color: #ef4444; font-weight: bold;">0</span></span>
+                    </div>
+                </div>
+                <div class="task-queue-grid" id="task-queue-list" style="display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; flex: 1; align-items: center;">
+                    <span class="no-tasks" style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">No active tasks in database.</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

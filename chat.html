@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis // Conversational Core — OmniJarvis</title>
+    <meta name="description" content="Speak directly to Jarvis. Your autonomous AI personal assistant with voice commands, task execution, inbox and calendar intelligence.">
+    <meta name="theme-color" content="#030102">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;700&family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chat Stylesheet -->
+    <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════
+         ANIMATED BACKGROUND
+         ═══════════════════════════════════════════════ -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-3" aria-hidden="true"></div>
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- ═══════════════════════════════════════════════
+         TOP NAVIGATION
+         ═══════════════════════════════════════════════ -->
+    <nav class="chat-nav" role="navigation" aria-label="Chat navigation">
+
+        <!-- Brand -->
+        <div class="nav-brand">
+            <div class="nav-logo-mark" aria-hidden="true">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="nav-brand-text">
+                <span class="nav-title">OMNIJARVIS</span>
+                <span class="nav-subtitle">Conversational Core &bull; Jarvis v2.0</span>
+            </div>
+        </div>
+
+        <!-- Live Status -->
+        <div class="nav-status-row" role="status" aria-live="polite">
+            <div class="nav-status-item" id="nav-ws-status">
+                <span class="status-dot-nav offline" id="nav-ws-dot" aria-hidden="true"></span>
+                <span id="nav-ws-text">Connecting...</span>
+            </div>
+            <div class="nav-status-item">
+                <span class="status-dot-nav green" aria-hidden="true"></span>
+                <span>LangGraph Online</span>
+            </div>
+        </div>
+
+        <!-- Nav Actions -->
+        <div class="nav-actions">
+            <a href="/" class="nav-btn" id="btn-goto-cockpit" title="Open Cockpit Dashboard" aria-label="Open Cockpit Dashboard">
+                <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+                <span>Cockpit</span>
+            </a>
+            <button class="nav-btn" id="btn-clear-chat" title="Clear conversation" aria-label="Clear conversation">
+                <i class="fa-solid fa-broom" aria-hidden="true"></i>
+                <span>Clear</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════
+         MAIN LAYOUT
+         ═══════════════════════════════════════════════ -->
+    <main class="chat-main" role="main">
+
+        <!-- ═════════════════════════════════════════
+             LEFT PANEL — Jarvis Avatar + Waveforms
+             ═════════════════════════════════════════ -->
+        <aside class="wave-panel" aria-label="Jarvis status and audio visualization">
+
+            <!-- Jarvis Avatar Ring -->
+            <div class="jarvis-avatar-section">
+                <div class="avatar-ring-outer" id="avatar-ring-outer" role="img" aria-label="Jarvis AI avatar">
+                    <div class="avatar-ring-mid" id="avatar-ring-mid">
+                        <div class="avatar-ring-inner">
+                            <div class="avatar-core" id="avatar-core">
+                                <i class="fa-solid fa-brain avatar-icon" id="avatar-icon" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="avatar-label">
+                    <span class="avatar-name">JARVIS</span>
+                    <span class="avatar-state" id="avatar-state" aria-live="polite">Standby</span>
+                </div>
+            </div>
+
+            <!-- Dual Waveform Display -->
+            <div class="waveform-section" aria-label="Audio waveform display">
+                <div class="wave-label-row">
+                    <span class="wave-label user-label" id="user-wave-label">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i> YOU
+                    </span>
+                    <span class="wave-label jarvis-label" id="jarvis-wave-label">
+                        JARVIS <i class="fa-solid fa-brain" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+                <div class="waveform-container">
+                    <!-- User wave (top — crimson) -->
+                    <canvas id="user-waveform" class="wave-canvas" role="img" aria-label="User microphone waveform"></canvas>
+                    <!-- Divider -->
+                    <div class="wave-divider" aria-hidden="true"></div>
+                    <!-- Jarvis wave (bottom — gold) -->
+                    <canvas id="jarvis-waveform" class="wave-canvas" role="img" aria-label="Jarvis audio waveform"></canvas>
+                </div>
+
+                <div class="audio-status-bar" role="status" aria-live="polite">
+                    <span id="audio-status-text">Voice Command Standby — Click Mic to Speak</span>
+                </div>
+            </div>
+
+            <!-- Quick Queue Stats -->
+            <div class="quick-stats" role="region" aria-label="Task queue statistics">
+                <div class="quick-stat">
+                    <span class="qs-val" id="qs-queued">0</span>
+                    <span class="qs-label">Queued</span>
+                </div>
+                <div class="quick-stat">
+                    <span class="qs-val" id="qs-running">0</span>
+                    <span class="qs-label">Running</span>
+                </div>
+                <div class="quick-stat">
+                    <span class="qs-val" id="qs-done">0</span>
+                    <span class="qs-label">Done</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ═════════════════════════════════════════
+             CHAT PANE
+             ═════════════════════════════════════════ -->
+        <section class="chat-section" aria-label="Conversation with Jarvis">
+
+            <!-- Chat Messages Stream -->
+            <div class="chat-messages" id="chat-messages" role="log" aria-label="Chat messages" aria-live="polite">
+
+                <!-- Initial Jarvis Greeting -->
+                <div class="chat-bubble jarvis-bubble intro-bubble" id="intro-bubble">
+                    <div class="bubble-avatar jarvis-bav" aria-hidden="true">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="bubble-body">
+                        <div class="bubble-sender">Jarvis</div>
+                        <div class="bubble-text">
+                            Good day, <strong>Sarvesh</strong>. I am <strong>Jarvis</strong> — your autonomous personal productivity assistant.<br><br>
+                            I have direct access to your <span class="highlight-red">workspace files</span>, <span class="highlight-gold">inbox</span>, and <span class="highlight-gold">calendar</span>.
+                            I can answer questions, check your emails, create Jira tickets, send Slack alerts, synthesize meeting transcripts, and coordinate all background tasks via the SQLite execution queue.<br><br>
+                            You may <span class="highlight-red">speak</span> to me using the mic button below, or <span class="highlight-gold">type</span> your commands directly. All tasks execute autonomously in the background — their progress will appear here in real-time.
+                        </div>
+                        <div class="bubble-meta">Just now &bull; Jarvis AI Core &bull; OmniJarvis v2.0</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typing-indicator" aria-live="polite" aria-label="Jarvis is processing">
+                <div class="typing-avatar" aria-hidden="true">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div class="typing-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="typing-label">Jarvis is processing...</span>
+            </div>
+
+            <!-- ════════════════════════
+                 INPUT BAR
+                 ════════════════════════ -->
+            <div class="chat-input-bar" role="form" aria-label="Message input">
+
+                <!-- Microphone Button -->
+                <button class="mic-btn" id="btn-mic" title="Click to speak — Voice command" aria-label="Toggle voice input">
+                    <div class="mic-ring" id="mic-ring" aria-hidden="true"></div>
+                    <i class="fa-solid fa-microphone" id="mic-icon" aria-hidden="true"></i>
+                </button>
+
+                <!-- Text Input -->
+                <div class="input-wrapper">
+                    <textarea
+                        id="chat-text-input"
+                        placeholder="Ask Jarvis anything... (e.g. 'Check my inbox', 'Any upcoming meetings?', 'Create Jira ticket')"
+                        rows="1"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Type your message to Jarvis"
+                    ></textarea>
+                </div>
+
+                <!-- TTS Toggle -->
+                <div class="tts-toggle-wrap" title="Toggle Jarvis voice readback (Text-to-Speech)">
+                    <label class="tts-switch" aria-label="Toggle voice readback">
+                        <input type="checkbox" id="tts-toggle" checked aria-checked="true">
+                        <span class="tts-slider"></span>
+                    </label>
+                    <i class="fa-solid fa-volume-high tts-icon" id="tts-icon" aria-hidden="true"></i>
+                </div>
+
+                <!-- Send Button -->
+                <button class="send-btn" id="btn-send" title="Send command to Jarvis" aria-label="Send message">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                </button>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Hidden audio element for TTS playback -->
+    <audio id="tts-audio" style="display:none;" aria-hidden="true"></audio>
+
+    <!-- Chat Controller -->
+    <script src="/static/chat.js"></script>
+</body>
+</html>
